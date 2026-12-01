@@ -1,4 +1,4 @@
-# Seatwise
+﻿# Seatwise
 
 Seatwise is a small event-booking app built around a real SQLite database. It includes accounts, organiser event creation, live inventory, short-lived holds, booking confirmation, cancellation, and a personal reservation list.
 
@@ -25,7 +25,7 @@ Create an account and choose **An event organiser** to create events. All signed
 - **Ownership:** hold and booking reads/updates always include the authenticated user ID. Unknown and another user's IDs both return 404.
 - **Authentication:** passwords are derived with Node's scrypt; session cookies are HTTP-only, SameSite=Lax, and Secure in production. Only an organiser can create an event.
 
-SQLite is appropriate for this small deployment and provides real on-disk persistence. It allows one writer at a time; the conditional update and immediate transactions keep the inventory correct across simultaneous requests and processes sharing the same database file. For a much larger multi-region service, use PostgreSQL with equivalent transactional constraints.
+SQLite is appropriate for this small deployment and stores data on disk (temporary on Render's free plan). It allows one writer at a time; the conditional update and immediate transactions keep the inventory correct across simultaneous requests and processes sharing the same database file. For a much larger multi-region service, use PostgreSQL with equivalent transactional constraints.
 
 ## Tests
 
@@ -33,9 +33,9 @@ SQLite is appropriate for this small deployment and provides real on-disk persis
 
 ## Deploy to Render
 
-The included `render.yaml` provisions a Node web service and mounts a persistent disk at `/var/data`, with `DB_PATH=/var/data/bookings.sqlite`. In Render, create a new Blueprint from this repository and deploy. Render persistent disks require a paid web-service plan; the free plan does not provide durable local disk storage. Verify the deployment at `/health`.
+The included `render.yaml` deploys a Node web service on Render's free plan, without a persistent disk. In Render, create a new Blueprint from this repository and deploy. Verify the deployment at `/health`.
 
-Do not run multiple services with separate disks and expect shared inventory; all app instances must use the same transactional database.
+Do not run multiple services with separate database files and expect shared inventory; all app instances must use the same transactional database.
 
 ## Important limits
 
