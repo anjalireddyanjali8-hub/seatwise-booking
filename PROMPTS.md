@@ -73,7 +73,7 @@ I used Claude as a coding assistant for this project. This file records, step by
 
 **The problem:** A counter on its own can go out of sync with the real bookings. After a crash, an expiry or a cancellation, the count could show the wrong number and nothing would catch it.
 
-**How I found it:** I went through the cases where one table is updated and the other is not, and asked whether the numbers could ever disagree.
+**How I verified it:** The browse API derives availability from active holds and confirmed bookings, and a test compares that derived total with the stored counter.
 
 **What I changed:** The browse API now calculates availability as capacity minus active holds minus confirmed bookings. The counter is updated in the same transaction as each change, and I wrote a test that checks the counter against the calculated value.
 
@@ -90,7 +90,7 @@ I used Claude as a coding assistant for this project. This file records, step by
 
 **The problem:** Two requests can both read "1 seat left" and both succeed. That is exactly the oversell the task warns about.
 
-**How I found it:** I traced two requests running in parallel between the read and the write for the last seat.
+**How I verified it:** A test sends 30 simultaneous hold requests for 7 seats and checks that only 7 succeed.
 
 **What I changed:** The hold now runs in a `BEGIN IMMEDIATE` transaction and uses `UPDATE events SET available = available - ? WHERE id = ? AND available >= ?`. I check the number of rows changed, and reject the hold if it is zero. My test sends 30 requests for 7 seats and checks that only 7 succeed.
 
@@ -107,7 +107,7 @@ I used Claude as a coding assistant for this project. This file records, step by
 
 **The problem:** The key lookup happened outside the transaction, so two retries at the same time could both pass it. Also, one key could point to a different hold without any error.
 
-**How I found it:** I thought about two retries arriving together, and a client reusing the same key for another hold.
+**How I verified it:** Tests cover confirming with the same key and confirming at the same time. Reusing a key for a different hold returns HTTP 409.
 
 **What I changed:** Key lookup, booking creation and saving the key now happen in one transaction. Using the same key for a different hold returns HTTP 409. The browser keeps the key after a failed network call so the retry uses the same one.
 
@@ -124,7 +124,7 @@ I used Claude as a coding assistant for this project. This file records, step by
 
 **The problem:** If the protection only exists in the UI, anyone can call the API directly and skip it.
 
-**How I found it:** I asked myself what happens if I send a request with someone else's hold ID using curl.
+**How I verified it:** An API test makes one user try to confirm another user's hold and expects a 404.
 
 **What I changed:** Every lookup and update includes the logged-in user's ID. Unknown or foreign IDs return 404. I added a test where one user tries to confirm another user's hold.
 
@@ -141,7 +141,7 @@ I used Claude as a coding assistant for this project. This file records, step by
 
 **The problem:** Marking a hold as expired in the response did not put the seats back in the counter. Also, normal hosting storage is deleted on restart, so the SQLite file would be lost.
 
-**How I found it:** I checked whether the seat count actually went up after a hold expired, and I read Render's storage rules.
+**How I verified it:** A test checks that seats can be booked again after a hold expires, and `render.yaml` mounts a persistent disk for the SQLite file.
 
 **What I changed:** Expiry now updates the rows and gives the seats back in one transaction, and it runs before reads and changes. Tests confirm the seats can be booked again. `render.yaml` mounts a persistent disk and sets `DB_PATH` to it.
 
@@ -158,9 +158,9 @@ I used Claude as a coding assistant for this project. This file records, step by
 
 **The problem:** Showing only the expiry time does not make the remaining time clear. A timer that does not refresh could make it look like a seat is still held after it expired.
 
-**How I found it:** I used the reservations page like a normal user and watched what happened when the time ran out. I also checked the phone layout.
+**How I verified it:** I ran the app locally and watched the countdown reach zero, and a hold moved to Expired. I also checked the phone layout for horizontal overflow.
 
-**What I changed:** The page counts down live and refreshes reservations and availability at zero. I fixed the horizontal overflow on mobile and added tests for concurrent confirms and for cancelling a hold.
+**What I changed:** The page counts down live and refreshes reservations and availability at zero. I also added tests for confirmation retries and for cancelling a hold.
 
 **Commit:** https://github.com/anjalireddyanjali8-hub/seatwise-booking/commit/29048d9
 
