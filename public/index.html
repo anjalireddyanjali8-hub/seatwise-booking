@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f4f0">
+    <meta name="description" content="A fair, reliable way to reserve a place at the events you love.">
+    <title>Seatwise — Make room for what matters</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles.css?v=20261130-3">
+  </head>
+  <body>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <main class="auth-shell" id="authView">
+      <section class="auth-art">
+        <a class="brand brand-light" href="/" aria-label="Seatwise home"><span class="brand-mark">s.</span> seatwise</a>
+        <div class="art-copy">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> A better way to be there</div>
+          <h1>Make room for<br>what <em>matters.</em></h1>
+          <p>Good things happen when everyone gets a fair shot at a seat.</p>
+        </div>
+        <div class="art-foot"><span>Built for the moments that bring us together.</span><span>01 — 03</span></div>
+        <div class="art-orb orb-one"></div><div class="art-orb orb-two"></div>
+      </section>
+      <section class="auth-panel">
+        <div class="auth-card">
+          <p class="overline" id="authOverline">WELCOME BACK</p>
+          <h2 id="authHeading">Your next<br>great moment.</h2>
+          <p class="auth-intro" id="authIntro">Sign in to find your people, and your place.</p>
+          <div class="auth-tabs" role="tablist">
+            <button type="button" class="auth-tab active" id="loginTab">Sign in</button>
+            <button type="button" class="auth-tab" id="signupTab">Create account</button>
+          </div>
+          <form id="authForm">
+            <div class="field" id="nameField" hidden>
+              <label for="authName">Your name</label>
+              <input id="authName" name="name" autocomplete="name" maxlength="80" placeholder="e.g. Alex Morgan">
+            </div>
+            <div class="field">
+              <label for="authEmail">Email address</label>
+              <input id="authEmail" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+            </div>
+            <div class="field">
+              <label for="authPassword">Password</label>
+              <input id="authPassword" name="password" type="password" autocomplete="current-password" required minlength="10" placeholder="At least 10 characters">
+            </div>
+            <div class="field" id="roleField" hidden>
+              <label for="authRole">I’m here as</label>
+              <select id="authRole" name="role">
+                <option value="attendee">An attendee</option>
+                <option value="organizer">An event organiser</option>
+              </select>
+            </div>
+            <button class="button button-dark button-wide" id="authSubmit" type="submit">Sign in <span>↗</span></button>
+          </form>
+          <p class="auth-footnote">By continuing, you agree to keep things fair for everyone.</p>
+        </div>
+      </section>
+    </main>
+
+    <div id="appView" hidden>
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Seatwise home"><span class="brand-mark">s.</span> seatwise</a>
+        <nav class="main-nav" aria-label="Main navigation">
+          <button type="button" class="nav-link active" data-view="events">Discover</button>
+          <button type="button" class="nav-link" data-view="reservations">My reservations <span class="nav-count" id="reservationCount">0</span></button>
+        </nav>
+        <div class="profile-menu">
+          <div class="avatar" id="avatar">A</div>
+          <div class="profile-copy"><strong id="userName">Account</strong><span id="userRole">Attendee</span></div>
+          <button type="button" class="icon-button" id="logoutButton" aria-label="Sign out" title="Sign out">↗</button>
+        </div>
+      </header>
+
+      <main class="page-wrap">
+        <section class="page-view" id="eventsView">
+          <div class="hero-row">
+            <div>
+              <p class="overline"><span class="eyebrow-dot"></span> YOUR NEXT YES</p>
+              <h1>Find your <em>place.</em></h1>
+              <p class="page-intro">The good seats go to the people who show up. Find something worth showing up for.</p>
+            </div>
+            <div class="hero-stat"><span class="stat-mark">✳</span><strong id="eventTotal">—</strong><span>open events</span></div>
+          </div>
+
+          <section class="organizer-panel" id="organizerPanel" hidden>
+            <div class="organizer-heading"><div><p class="overline">FOR ORGANISERS</p><h2>Bring people together.</h2></div><span class="organizer-icon">＋</span></div>
+            <form class="event-form" id="eventForm">
+              <div class="field"><label for="eventName">Event name</label><input id="eventName" name="name" maxlength="120" placeholder="e.g. Sunday jazz in the garden" required></div>
+              <div class="field capacity-field"><label for="eventCapacity">Seats</label><input id="eventCapacity" name="capacity" type="number" min="1" max="50000" placeholder="120" required></div>
+              <button class="button button-olive" type="submit">Create event <span>↗</span></button>
+            </form>
+          </section>
+
+          <div class="section-heading"><div><p class="overline">CURATED FOR YOU</p><h2>On the calendar</h2></div><span class="section-note"><span class="live-dot"></span> Live availability</span></div>
+          <div class="event-grid" id="eventGrid"></div>
+          <div class="empty-state" id="emptyEvents" hidden><span class="empty-spark">✳</span><h3>A little room for something new.</h3><p>No events just yet. Check back soon for something good.</p></div>
+        </section>
+
+        <section class="page-view" id="reservationsView" hidden>
+          <div class="hero-row">
+            <div><p class="overline"><span class="eyebrow-dot"></span> YOUR PLANS</p><h1>Your <em>place.</em></h1><p class="page-intro">Everything you’ve saved and booked, all in one place.</p></div>
+          </div>
+          <div class="section-heading"><div><p class="overline">UP NEXT</p><h2>Holds & bookings</h2></div><button class="text-button" type="button" data-view="events">Explore events <span>↗</span></button></div>
+          <div class="reservation-list" id="reservationList"></div>
+          <div class="empty-state" id="emptyReservations" hidden><span class="empty-spark">✳</span><h3>Your next story starts here.</h3><p>Save a seat at an event and it’ll show up here.</p><button class="button button-dark" type="button" data-view="events">Find an event <span>↗</span></button></div>
+        </section>
+      </main>
+      <footer class="site-footer"><span class="brand brand-small"><span class="brand-mark">s.</span> seatwise</span><span>Fair seats. Better moments.</span><span>Made for showing up.</span></footer>
+    </div>
+    <script src="/app.js" defer></script>
+  </body>
+</html>
