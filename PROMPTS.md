@@ -52,7 +52,6 @@ These are notes from building the project in this workspace, not a claim that a 
 
 
 
-
 # PROMPTS.md
 
 **Project:** Seatwise, an event booking backend with limited seats
@@ -142,4 +141,32 @@ I used Claude as a coding assistant for this project. This file records, step by
 
 **The problem:** Marking a hold as expired in the response did not put the seats back in the counter. Also, normal hosting storage is deleted on restart, so the SQLite file would be lost.
 
-**How I found it:** I checked
+**How I found it:** I checked whether the seat count actually went up after a hold expired, and I read Render's storage rules.
+
+**What I changed:** Expiry now updates the rows and gives the seats back in one transaction, and it runs before reads and changes. Tests confirm the seats can be booked again. `render.yaml` mounts a persistent disk and sets `DB_PATH` to it.
+
+**Commit:** https://github.com/anjalireddyanjali8-hub/seatwise-booking/commit/826cec7
+
+---
+
+## 6. Countdown and mobile layout (G2)
+**Date:** 1 December 2026
+
+**What I asked:** Improve the look and follow the requirements closely.
+
+**What the AI gave:** Better styles, sold-out and low-seat labels, and a countdown for active holds.
+
+**The problem:** Showing only the expiry time does not make the remaining time clear. A timer that does not refresh could make it look like a seat is still held after it expired.
+
+**How I found it:** I used the reservations page like a normal user and watched what happened when the time ran out. I also checked the phone layout.
+
+**What I changed:** The page counts down live and refreshes reservations and availability at zero. I fixed the horizontal overflow on mobile and added tests for concurrent confirms and for cancelling a hold.
+
+**Commit:** https://github.com/anjalireddyanjali8-hub/seatwise-booking/commit/29048d9
+
+---
+
+## What I learned
+- The AI gives the simple version first. I had to ask about concurrency, retries and permissions, then check the answers myself.
+- Every gate has a test that fails if the guarantee breaks.
+- Correctness should come from the database (conditional updates, unique constraints, transactions), not from `if` checks in the code.
