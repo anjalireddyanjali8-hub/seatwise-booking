@@ -42,7 +42,7 @@ Do not run multiple services with separate database files and expect shared inve
 - The maximum event capacity is 50,000 seats; a single hold can reserve at most 10.
 - Booking is a reservation, not payment processing.
 - The app does not include email verification, password reset, or organiser event editing.
-- An actual public deployment, repository URL, and challenge-site submission must be completed from the project owner's accounts.
+- Live demo: https://seatwise-booking.onrender.com (repository: https://github.com/anjalireddyanjali8-hub/seatwise-booking)
 
 ## Deployment note
 
