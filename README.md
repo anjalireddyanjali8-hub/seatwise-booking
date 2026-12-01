@@ -43,3 +43,7 @@ Do not run multiple services with separate disks and expect shared inventory; al
 - Booking is a reservation, not payment processing.
 - The app does not include email verification, password reset, or organiser event editing.
 - An actual public deployment, repository URL, and challenge-site submission must be completed from the project owner's accounts.
+
+## Deployment note
+
+The demo runs on Render's free plan. SQLite data resets when the service restarts, redeploys or spins down.

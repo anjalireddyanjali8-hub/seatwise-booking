@@ -1,20 +1,3 @@
-# services:
-#   - type: web
-#     name: seatwise-booking
-#     runtime: node
-#     plan: starter
-#     buildCommand: npm install
-#     startCommand: npm start
-#     healthCheckPath: /health
-#     disk:
-#       name: seatwise-data
-#       mountPath: /var/data
-#       sizeGB: 1
-#     envVars:
-#       - key: NODE_ENV
-#         value: production
-#       - key: DB_PATH
-#         value: /var/data/bookings.sqlite
 
 
 services:
