@@ -1,4 +1,4 @@
-# AI build notes
+<!-- # AI build notes
 
 These are notes from building the project in this workspace, not a claim that a GitHub history or deployment already exists. Add the real commit URL after each corresponding commit when you push the work.
 
@@ -48,4 +48,98 @@ These are notes from building the project in this workspace, not a claim that a 
 - **Produced:** Refined the dashboard styles, clearer sold-out/low-seat labels, focus states, and a live countdown for active holds.
 - **What needed care:** Showing only an expiry clock time does not make the remaining hold TTL obvious. A static timer could also suggest a seat is still held after the deadline.
 - **What I changed:** The reservations page now counts down the remaining hold time and refreshes reservations and inventory when it reaches zero. I checked the phone layout for horizontal overflow and added server tests for concurrent confirmation and hold cancellation/release.
-- **Commit:** Pending first real commit.
+- **Commit:** Pending first real commit. -->
+
+
+
+
+# PROMPTS.md
+
+**Project:** Seatwise, an event booking backend with limited seats
+**Stack:** Node.js 20, Express 5, SQLite (better-sqlite3), deployed on Render
+**Author:** Bandi Anjali
+
+**Note:** The work was done between 27 November and 1 December 2026. The code was pushed to GitHub on 1 December 2026, so the commit dates are later than the dates in this log.
+
+I used Claude as a coding assistant for this project. This file records, step by step, what I asked it, where its answer was wrong or incomplete, how I found the problem, and what I changed. Each entry is linked to the gate (G1 to G4) it relates to.
+
+---
+
+## 1. Seat count and booking records (G1)
+**Date:** 27 November 2026
+
+**What I asked:** Build an event booking app where seats are never oversold, holds expire, confirm is idempotent, and users can only touch their own bookings.
+
+**What the AI gave:** A single seat counter on each event, plus separate hold and booking tables.
+
+**The problem:** A counter on its own can go out of sync with the real bookings. After a crash, an expiry or a cancellation, the count could show the wrong number and nothing would catch it.
+
+**How I found it:** I went through the cases where one table is updated and the other is not, and asked whether the numbers could ever disagree.
+
+**What I changed:** The browse API now calculates availability as capacity minus active holds minus confirmed bookings. The counter is updated in the same transaction as each change, and I wrote a test that checks the counter against the calculated value.
+
+**Commit:** https://github.com/anjalireddyanjali8-hub/seatwise-booking/commit/6cf5f2d
+
+---
+
+## 2. The last-seat race (G1)
+**Date:** 28 November 2026
+
+**What I asked:** Make sure many requests at the same time can never take more seats than exist, and enforce it in the database.
+
+**What the AI gave:** A flow that first read the available seats and then wrote the update.
+
+**The problem:** Two requests can both read "1 seat left" and both succeed. That is exactly the oversell the task warns about.
+
+**How I found it:** I traced two requests running in parallel between the read and the write for the last seat.
+
+**What I changed:** The hold now runs in a `BEGIN IMMEDIATE` transaction and uses `UPDATE events SET available = available - ? WHERE id = ? AND available >= ?`. I check the number of rows changed, and reject the hold if it is zero. My test sends 30 requests for 7 seats and checks that only 7 succeed.
+
+**Commit:** https://github.com/anjalireddyanjali8-hub/seatwise-booking/commit/c1ac529 and tests: https://github.com/anjalireddyanjali8-hub/seatwise-booking/commit/fcc7f42
+
+---
+
+## 3. Retrying confirm safely (G3)
+**Date:** 29 November 2026
+
+**What I asked:** Confirm a hold using an idempotency key so a retry never creates a second booking.
+
+**What the AI gave:** A unique key table and a unique booking per hold.
+
+**The problem:** The key lookup happened outside the transaction, so two retries at the same time could both pass it. Also, one key could point to a different hold without any error.
+
+**How I found it:** I thought about two retries arriving together, and a client reusing the same key for another hold.
+
+**What I changed:** Key lookup, booking creation and saving the key now happen in one transaction. Using the same key for a different hold returns HTTP 409. The browser keeps the key after a failed network call so the retry uses the same one.
+
+**Commit:** https://github.com/anjalireddyanjali8-hub/seatwise-booking/commit/c1ac529 and tests: https://github.com/anjalireddyanjali8-hub/seatwise-booking/commit/fcc7f42 and browser retry key: https://github.com/anjalireddyanjali8-hub/seatwise-booking/commit/29048d9
+
+---
+
+## 4. Ownership checks on the server (G4)
+**Date:** 30 November 2026
+
+**What I asked:** Stop one user from confirming or cancelling another user's hold or booking.
+
+**What the AI gave:** Queries that were scoped to the owner.
+
+**The problem:** If the protection only exists in the UI, anyone can call the API directly and skip it.
+
+**How I found it:** I asked myself what happens if I send a request with someone else's hold ID using curl.
+
+**What I changed:** Every lookup and update includes the logged-in user's ID. Unknown or foreign IDs return 404. I added a test where one user tries to confirm another user's hold.
+
+**Commit:** https://github.com/anjalireddyanjali8-hub/seatwise-booking/commit/c1ac529 and tests: https://github.com/anjalireddyanjali8-hub/seatwise-booking/commit/fcc7f42
+
+---
+
+## 5. Expiry and storage on Render (G2)
+**Date:** 1 December 2026
+
+**What I asked:** Release seats when a hold expires without a separate worker, and make the app deploy with persistent data.
+
+**What the AI gave:** Lazy expiry and a Render config file.
+
+**The problem:** Marking a hold as expired in the response did not put the seats back in the counter. Also, normal hosting storage is deleted on restart, so the SQLite file would be lost.
+
+**How I found it:** I checked
