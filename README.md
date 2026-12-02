@@ -1,4 +1,4 @@
-﻿# Seatwise
+ji﻿# Seatwise
 
 Seatwise is a small event-booking app built around a real SQLite database. It includes accounts, organiser event creation, live inventory, short-lived holds, booking confirmation, cancellation, and a personal reservation list.
 
@@ -42,7 +42,7 @@ Do not run multiple services with separate database files and expect shared inve
 - The maximum event capacity is 50,000 seats; a single hold can reserve at most 10.
 - Booking is a reservation, not payment processing.
 - The app does not include email verification, password reset, or organiser event editing.
-- Live demo:https://seatwise-booking-3ckj.onrender.com
+- Live demo: https://seatwise-booking-3ckj.onrender.com
 - repository: https://github.com/anjalireddyanjali8-hub/seatwise-booking
 
 ## Deployment note
