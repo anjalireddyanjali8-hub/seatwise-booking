@@ -133,7 +133,7 @@ I used Claude as a coding assistant for this project. This file records, step by
 ---
 5. Expiry and storage on Render (G2)
 
-Date: 1 December 2026
+Date: 3 December 2026
 
 What I asked: Release seats when a hold expires without a separate worker, and make the app deploy with persistent data.
 
