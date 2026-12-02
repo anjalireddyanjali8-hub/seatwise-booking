@@ -43,7 +43,7 @@ Do not run multiple services with separate database files and expect shared inve
 - Booking is a reservation, not payment processing.
 - The app does not include email verification, password reset, or organiser event editing.
 - Live demo:https://seatwise-booking-3ckj.onrender.com
-- repository: https://github.com/anjalireddyanjali8-hub/seatwise-booking)
+- repository: https://github.com/anjalireddyanjali8-hub/seatwise-booking
 
 ## Deployment note
 
