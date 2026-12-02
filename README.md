@@ -49,4 +49,4 @@ Health check endpoint: /health
 
 ## Deployment note
 
-The demo runs on Render's free plan. SQLite data resets when the service restarts, redeploys or spins down.
+The demo runs on Render's free plan. SQLite data may be lost when the service restarts, redeploys or spins down.
