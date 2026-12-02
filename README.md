@@ -1,4 +1,4 @@
-ji﻿# Seatwise
+﻿# Seatwise
 
 Seatwise is a small event-booking app built around a real SQLite database. It includes accounts, organiser event creation, live inventory, short-lived holds, booking confirmation, cancellation, and a personal reservation list.
 
