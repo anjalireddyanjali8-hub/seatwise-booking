@@ -131,21 +131,21 @@ I used Claude as a coding assistant for this project. This file records, step by
 **Commit:** https://github.com/anjalireddyanjali8-hub/seatwise-booking/commit/c1ac529 and tests: https://github.com/anjalireddyanjali8-hub/seatwise-booking/commit/fcc7f42
 
 ---
+5. Expiry and storage on Render (G2)
 
-## 5. Expiry and storage on Render (G2)
-**Date:** 1 December 2026
+Date: 1 December 2026
 
-**What I asked:** Release seats when a hold expires without a separate worker, and make the app deploy with persistent data.
+What I asked: Release seats when a hold expires without a separate worker, and make the app deploy with persistent data.
 
-**What the AI gave:** Lazy expiry and a Render config file.
+What the AI gave: Lazy expiry and a Render config file.
 
-**The problem:** Marking a hold as expired in the response did not put the seats back in the counter. Also, normal hosting storage is deleted on restart, so the SQLite file would be lost.
+The problem: Marking a hold as expired in the response did not put the seats back in the counter. Also, normal hosting storage is deleted on restart, so the SQLite file would be lost.
 
-**How I verified it:** A test checks that seats can be booked again after a hold expires, and `render.yaml` mounts a persistent disk for the SQLite file.
+How I verified it: A test checks that seats can be booked again after a hold expires. I also checked the Render configuration and confirmed that the free deployment does not provide persistent disk storage, so SQLite uses temporary storage.
 
-**What I changed:** Expiry now updates the rows and gives the seats back in one transaction, and it runs before reads and changes. Tests confirm the seats can be booked again. `render.yaml` mounts a persistent disk and sets `DB_PATH` to it.
+What I changed: Expiry now updates the rows and gives the seats back in one transaction, and it runs before reads and changes. Tests confirm the seats can be booked again. The Render configuration sets "DB_PATH" to "/tmp/bookings.sqlite" because the free deployment does not support persistent disks. Database data may be lost when the service restarts or redeploys.
 
-**Commit:** https://github.com/anjalireddyanjali8-hub/seatwise-booking/commit/826cec7
+Commit: https://github.com/anjalireddyanjali8-hub/seatwise-booking/commit/826cec7
 
 ---
 
