@@ -32,10 +32,22 @@ SQLite is appropriate for this small deployment and stores data on disk (tempora
 `npm test` exercises simultaneous last-seat claims, availability reconciliation, confirm retries, ownership checks, and lazy hold expiry against temporary on-disk SQLite databases.
 
 ## Deploy to Render
+The application is deployed using Render.
 
-The included `render.yaml` deploys a Node web service on Render's free plan, without a persistent disk. In Render, create a new Blueprint from this repository and deploy. Verify the deployment at `/health`.
+The included render.yaml configures the Node.js web service.
 
-Do not run multiple services with separate database files and expect shared inventory; all app instances must use the same transactional database.
+The application uses SQLite and reads its database location from
+the DB_PATH environment variable.
+
+The current free Render deployment does not use a persistent disk.
+Therefore, SQLite data may be lost when the service restarts,
+redeploys or spins down.
+
+For persistent database storage, configure a persistent disk
+and set DB_PATH to its mount location.
+
+Health check endpoint: /health
+
 
 ## Important limits
 
