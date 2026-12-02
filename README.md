@@ -33,19 +33,9 @@ SQLite is appropriate for this small deployment and stores data on disk (tempora
 
 ## Deploy to Render
 The application is deployed using Render.
-
 The included render.yaml configures the Node.js web service.
-
-The application uses SQLite and reads its database location from
-the DB_PATH environment variable.
-
-The current free Render deployment does not use a persistent disk.
-Therefore, SQLite data may be lost when the service restarts,
-redeploys or spins down.
-
-For persistent database storage, configure a persistent disk
-and set DB_PATH to its mount location.
-
+The application uses SQLite and reads its database location from the DB_PATH environment variable.
+The current free Render deployment does not use a persistent disk. Therefore, SQLite data may be lost when the service restarts, redeploys or spins down.
 Health check endpoint: /health
 
 
